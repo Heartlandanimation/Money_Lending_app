@@ -22,7 +22,7 @@ import org.springframework.web.server.ResponseStatusException;
 /**
  * Controller to authenticate users.
  */
-@PreAuthorize("isAuthenticated()")
+//@PreAuthorize("isAuthenticated()")
 @RestController
 public class AuthenticationController {
 

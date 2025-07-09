@@ -14,8 +14,8 @@ CREATE TABLE tenmo_user (
 );
 
 CREATE TABLE account_te (
-	user_id INT GENERATED ALWAYS AS IDENTITY,
-	account_id SERIAL NOT NULL,
+    account_id SERIAL NOT NULL,
+	user_id INT,
 	balance DECIMAL(20,2) NOT NULL,
 	account_type_id SERIAL NOT NULL,
 	CONSTRAINT pk_account_te PRIMARY KEY (account_id),

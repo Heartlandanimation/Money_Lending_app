@@ -11,7 +11,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 
 @Component
-public class JdbcUserDao {
+public class JdbcUserDao implements UserDao{
 
     private final JdbcTemplate jdbcTemplate;
 
@@ -77,6 +77,12 @@ public class JdbcUserDao {
             Integer newUserId = jdbcTemplate.queryForObject(sql, int.class,
                     user.getUsername(), passwordhash, user.getRole());
             newUser = getUserById(newUserId);
+
+            String sql2 = "INSERT INTO account_te " +
+                    "(user_id, balance, account_type_id) " +
+                    "VALUES (?, ?, ?);";
+            jdbcTemplate.update(sql2, newUserId, 1000, 1);
+
         }
         catch (CannotGetJdbcConnectionException e) {
             throw new DaoException("Unable to connect to server or database", e);

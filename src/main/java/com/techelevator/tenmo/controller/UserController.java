@@ -26,8 +26,7 @@ public class UserController {
     //This is not complete - NEED TO FILL IN THE PATHWAY, and CREATE PROFILE CLASS
     //PROFILE will list out all the private variables, constructors, getters for our USERS
     @RequestMapping(path = "/user", method = RequestMethod.GET)
-    public User getUserProfile(Principal principal){ //NEED TO ADD THE PRINCIPLE CLASS
-
+    public User getUserProfile(Principal principal){
 
         String username = principal.getName(); //This will be a method that is called from the Principle Class
         User profile = userDao.getUserByUsername(username);
@@ -35,34 +34,37 @@ public class UserController {
         return profile;
     }
 
-    //THIS is the Put method to UPDATE our USER PROFILE
-    @RequestMapping(path = "/user", method = RequestMethod.PUT)
-    public Profile updateUserProfile(Principal principal,
-                                     @RequestBody UserProfileDto profile)
-    {
-        /*
-         * TODO: Call service class because extra business logic checks
-         *  or DB calls are needed
-         */
-        Profile updatedProfile = null;
-        try {
 
-            updatedProfile = Profile.updateProfile(userId, userName, passwordHash, role);
+    //ANDY said we don't need the following V
 
-            // TODO: Service layer/class exceptions
-        } catch (UserNotFoundException e) {
-
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
-
-            // TODO: DAO exceptions
-        } catch (DaoException e) {
-
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "ERROR: YOUR DATA IS CONFLICTED :/");
-
-        }
-
-        return updatedProfile;
-    }
+//    //THIS is the Put method to UPDATE our USER PROFILE
+//    @RequestMapping(path = "/user", method = RequestMethod.PUT)
+//    public Profile updateUserProfile(Principal principal,
+//                                     @RequestBody UserProfileDto profile)
+//    {
+//        /*
+//         * TODO: Call service class because extra business logic checks
+//         *  or DB calls are needed
+//         */
+//        Profile updatedProfile = new Profile(userId, userName, passwordHash, role)
+//        try {
+//
+//            updatedProfile = rofile.updateProfile(userId, userName, passwordHash, role);
+//
+//            // TODO: Service layer/class exceptions
+//        } catch (UserNotFoundException e) {
+//
+//            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
+//
+//            // TODO: DAO exceptions
+//        } catch (DaoException e) {
+//
+//            throw new ResponseStatusException(HttpStatus.CONFLICT, "ERROR: YOUR DATA IS CONFLICTED :/");
+//
+//        }
+//
+//        return updatedProfile;
+//    }
 
 
 }
