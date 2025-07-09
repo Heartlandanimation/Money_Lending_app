@@ -11,6 +11,4 @@ public interface UserDao {
 
     User createUser(User user);
 
-    //Adding TOMS Ideas
-    User password(String password);
 }

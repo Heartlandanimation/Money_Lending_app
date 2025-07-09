@@ -11,7 +11,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 
 @Component
-public class JdbcUserDao implements UserDao {
+public class JdbcUserDao {
 
     private final JdbcTemplate jdbcTemplate;
 
