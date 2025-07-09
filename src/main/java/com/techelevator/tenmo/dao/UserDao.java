@@ -10,4 +10,7 @@ public interface UserDao {
     User getUserByUsername(String username);
 
     User createUser(User user);
+
+    //Adding TOMS Ideas
+    User password(String password);
 }
