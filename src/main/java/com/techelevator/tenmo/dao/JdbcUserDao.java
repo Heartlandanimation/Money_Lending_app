@@ -1,14 +1,18 @@
 package com.techelevator.tenmo.dao;
 
 import com.techelevator.tenmo.exception.DaoException;
-import com.techelevator.tenmo.model.dto.RegisterUserDto;
 import com.techelevator.tenmo.model.User;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.annotation.Id;
 import org.springframework.jdbc.CannotGetJdbcConnectionException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.rowset.SqlRowSet;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
+
+import java.security.Principal;
+import java.util.ArrayList;
+import java.util.List;
 
 @Component
 public class JdbcUserDao implements UserDao{
@@ -93,6 +97,27 @@ public class JdbcUserDao implements UserDao{
         }
         return newUser;
     }
+
+
+
+    public List<String> getAllUsernames(){
+        List<String> usernames = new ArrayList<>();
+
+        String sql = "SELECT username FROM tenmo_user;";
+
+
+            try{
+                SqlRowSet results = jdbcTemplate.queryForRowSet(sql);
+                while (results.next()) {
+                    String username = results.getString("username");
+                    usernames.add(username);
+                }
+
+            }catch(CannotGetJdbcConnectionException e){
+                throw new DaoException("Unable to connect to server or database", e);
+       }
+             return usernames;
+}
 
     private User mapRowToUser(SqlRowSet rs) {
         User user = new User();

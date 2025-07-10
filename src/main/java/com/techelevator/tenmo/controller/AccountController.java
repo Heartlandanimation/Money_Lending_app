@@ -31,8 +31,4 @@ public class AccountController {
         return account;
     }
 
-//    @RequestMapping(path = "/balance", method = RequestMethod.GET)
-//    public Account getUserBalanceById( );
-//
-
 }
