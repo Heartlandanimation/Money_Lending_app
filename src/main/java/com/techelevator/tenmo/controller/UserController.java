@@ -10,28 +10,21 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+
 import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
 
 
-@PreAuthorize("isAuthenticated()")
-@RequestMapping
+//@PreAuthorize("isAuthenticated()")
+@RequestMapping("")
 @RestController
 public class UserController {
 
     private UserDao userDao;
 
-    //Might need more Variables
-    private Profile profile;
-
-
-    //NEED CONSTRUCTOR WITH ALL THE PARAMS (for this specific class)
-
-
-    public UserController(UserDao userDao, Profile profile) {
+    public UserController(UserDao userDao) {
         this.userDao = userDao;
-        this.profile = profile;
     }
 
     //Mapping #1 GET
@@ -41,40 +34,5 @@ public class UserController {
     public List<String> getAllUsernames() {
         return userDao.getAllUsernames();
     }
-
-
-
-
-    //ANDY said we don't need the following V
-
-//    //THIS is the Put method to UPDATE our USER PROFILE
-//    @RequestMapping(path = "/user", method = RequestMethod.PUT)
-//    public Profile updateUserProfile(Principal principal,
-//                                     @RequestBody UserProfileDto profile)
-//    {
-//        /*
-//         * TODO: Call service class because extra business logic checks
-//         *  or DB calls are needed
-//         */
-//        Profile updatedProfile = new Profile(userId, userName, passwordHash, role)
-//        try {
-//
-//            updatedProfile = rofile.updateProfile(userId, userName, passwordHash, role);
-//
-//            // TODO: Service layer/class exceptions
-//        } catch (UserNotFoundException e) {
-//
-//            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
-//
-//            // TODO: DAO exceptions
-//        } catch (DaoException e) {
-//
-//            throw new ResponseStatusException(HttpStatus.CONFLICT, "ERROR: YOUR DATA IS CONFLICTED :/");
-//
-//        }
-//
-//        return updatedProfile;
-//    }
-
 
 }

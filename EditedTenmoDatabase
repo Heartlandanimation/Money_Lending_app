@@ -45,6 +45,21 @@ VALUES
 
 COMMIT;
 
+SELECT * FROM Account_te;
 
+SELECT balance
+FROM account_te
+JOIN tenmo_user ON tenmo_user.user_id = account_te.user_id
+WHERE username = 'koolguy';
+
+select * from tenmo_user
+
+SELECT balance, username
+FROM account_te
+JOIN tenmo_user ON tenmo_user.user_id = account_te.user_id
+WHERE username = 'koolguy';
+
+select * from account_te
+JOIN tenmo_user ON tenmo_user.user_id = account_te.user_id;
 
 
