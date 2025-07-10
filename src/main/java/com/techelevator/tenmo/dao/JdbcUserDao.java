@@ -25,6 +25,7 @@ public class JdbcUserDao implements UserDao{
         User user = null;
         String sql = "SELECT user_id, username, password_hash, role " +
                      "FROM tenmo_user " +
+                     "JOIN tenmo_user ON tenmo_user.user_id = account_te.user_id " +
                      "WHERE user_id = ?;";
 
         try {

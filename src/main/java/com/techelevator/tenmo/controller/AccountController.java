@@ -1,7 +1,8 @@
 package com.techelevator.tenmo.controller;
 
+import com.techelevator.tenmo.Service.UserChecks;
 import com.techelevator.tenmo.dao.AccountDao;
-import com.techelevator.tenmo.dao.UserDao;
+import com.techelevator.tenmo.model.Account;
 import com.techelevator.tenmo.model.User;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -14,7 +15,8 @@ import java.security.Principal;
 @RequestMapping
 public class AccountController {
 
-    private AccountDao accountDao;
+   private AccountDao accountDao;
+   private UserChecks userChecks;
 
     public AccountController(AccountDao accountDao) {
         this.accountDao = accountDao;
@@ -22,18 +24,14 @@ public class AccountController {
 
     //GET.Balance method ONLY
     @RequestMapping(path = "/balance", method = RequestMethod.GET)
-    public User getUserBalance(Principal principal){
-
-        User user = accountDao.getUserByUsername(username);
-        String username = principal.getName();
-        BigDecimal balance = accountDao.getBalanceByUserName(username);
-        user.getBalance(balance);
-
-        return user;
+    public Account getAccountBalance(Principal principal){
+        int userId = Integer.parseInt(principal.getName());
+        Account account = accountDao.getBalanceByUserId(userId);
+        return account;
     }
 
-
-
-
+//    @RequestMapping(path = "/balance", method = RequestMethod.GET)
+//    public Account getUserBalanceById( );
+//
 
 }
