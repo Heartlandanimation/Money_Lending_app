@@ -119,6 +119,22 @@ public class JdbcUserDao implements UserDao{
              return usernames;
 }
 
+    public List<String> getAllUsernamesExcluding(String currentUsername){
+        List<String> usernames = new ArrayList<>();
+
+        String sql = "SELECT username FROM tenmo_user WHERE username = '?';";
+
+        try {
+            SqlRowSet results = jdbcTemplate.queryForRowSet(sql, currentUsername);
+            while (results.next()) {
+                usernames.add(results.getString("username"));
+            }
+        } catch (CannotGetJdbcConnectionException e) {
+            throw new DaoException("Unable to connect to server or database", e);
+        }
+        return usernames;
+    }
+
     private User mapRowToUser(SqlRowSet rs) {
         User user = new User();
         user.setId(rs.getInt("user_id"));

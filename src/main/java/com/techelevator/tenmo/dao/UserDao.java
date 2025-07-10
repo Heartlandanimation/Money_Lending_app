@@ -17,4 +17,8 @@ public interface UserDao {
 
     List<String> getAllUsernames();
 
+
+    List<String> getAllUsernamesExcluding(String usernameToExclude);
+
+
 }
