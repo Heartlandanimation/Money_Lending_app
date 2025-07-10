@@ -22,6 +22,11 @@ public class UserController {
     //NEED CONSTRUCTOR WITH ALL THE PARAMS (for this specific class)
 
 
+    public UserController(UserDao userDao, Profile profile) {
+        this.userDao = userDao;
+        this.profile = profile;
+    }
+
     //Mapping #1 GET
     //This is not complete - NEED TO FILL IN THE PATHWAY, and CREATE PROFILE CLASS
     //PROFILE will list out all the private variables, constructors, getters for our USERS
