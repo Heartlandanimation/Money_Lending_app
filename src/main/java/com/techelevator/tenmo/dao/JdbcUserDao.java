@@ -23,10 +23,10 @@ public class JdbcUserDao implements UserDao{
     public User getUserById(Integer userId) {
 
         User user = null;
-        String sql = "SELECT user_id, username, password_hash, role " +
+        String sql = "SELECT tenmo_user.user_id, username, password_hash, role " +
                      "FROM tenmo_user " +
-                     "JOIN tenmo_user ON tenmo_user.user_id = account_te.user_id " +
-                     "WHERE user_id = ?;";
+                     "JOIN account_te ON tenmo_user.user_id = account_te.user_id " +
+                     "WHERE tenmo_user.user_id = ?;";
 
         try {
             SqlRowSet results = jdbcTemplate.queryForRowSet(sql, userId);

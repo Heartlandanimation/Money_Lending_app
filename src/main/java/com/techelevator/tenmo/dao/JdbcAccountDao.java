@@ -20,16 +20,16 @@ public class JdbcAccountDao implements AccountDao {
     }
 
 
-    public Account getBalanceByUserId(int userId) {
+    public Account getBalanceByUserId(String username) {
 
         Account account = null;
-        String sql = "SELECT balance " +
+        String sql = "SELECT tenmo_user.user_id, account_id, balance, account_type_id " +
                 "FROM account_te " +
                 "JOIN tenmo_user ON tenmo_user.user_id = account_te.user_id " +
-                "WHERE username = '?'; ";
+                "WHERE username = ?; ";
 
         try {
-            SqlRowSet results = jdbcTemplate.queryForRowSet(sql, userId);
+            SqlRowSet results = jdbcTemplate.queryForRowSet(sql, username);
             if (results.next()) {
                 account = mapRowToAccount(results);
             }
@@ -41,8 +41,8 @@ public class JdbcAccountDao implements AccountDao {
     }
     private Account mapRowToAccount(SqlRowSet rs){
         return new Account(
-                rs.getInt("account_id"),
                 rs.getInt("user_id"),
+                rs.getInt("account_id"),
                 rs.getBigDecimal("balance"),
                 rs.getInt("account_type_id")
         );
