@@ -24,6 +24,13 @@ public class JdbcTransferDao implements TransferDao {
     }
 
     public Transfer transferTeBucks(String senderUsername, String receiverUsername, BigDecimal amount) {
+
+        // purpose of this if statement is to make sure we cannot a negative amount.
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new DaoException("Transfer amount must be a positive number.");
+        }
+
+
         Transfer transfer = null;
 
         // SQL to check sender's balance
@@ -171,6 +178,12 @@ public class JdbcTransferDao implements TransferDao {
 
     @Override
     public Transfer requestTeBucks(String sender, String requester, BigDecimal amount) {
+
+        // purpose of this if statement is to make sure we cannot a negative amount.
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new DaoException("Requested amount must be a positive number.");
+        }
+
         Transfer transfer = null;
 
         String getAccountIdSql = "SELECT account_id FROM account_te " +
@@ -180,7 +193,7 @@ public class JdbcTransferDao implements TransferDao {
         String insertTransferSql = "INSERT INTO transfer (account_to_id, account_from_id, transfer_amount, date, status) " +
                                    "VALUES (?, ?, ?, ?, ?) RETURNING transfer_id;";
 
-        try{
+        try {
             Integer senderAccountId = jdbcTemplate.queryForObject(getAccountIdSql, Integer.class, sender);
             Integer receiverAccountId = jdbcTemplate.queryForObject(getAccountIdSql, Integer.class, requester);
 
@@ -205,9 +218,57 @@ public class JdbcTransferDao implements TransferDao {
     }
 
 
+    @Override
+    public boolean updateTransferStatus(int transferId, String decision) {
+        String getTransferSql = "SELECT account_from_id, account_to_id, transfer_amount, status " +
+                                "FROM transfer WHERE transfer_id = ?;";
 
+        String updateStatusSql = "UPDATE transfer SET status = ? WHERE transfer_id = ?;";
 
-    private Transfer mapRowToTransfer(SqlRowSet rs) {
+        String updateBalancesSql = "UPDATE account_te SET balance = balance - ? WHERE account_id = ?; " +
+                                   "UPDATE account_te SET balance = balance + ? WHERE account_id = ?;";
+
+        try {
+            SqlRowSet result = jdbcTemplate.queryForRowSet(getTransferSql, transferId);
+
+            if (result.next()) {
+                String currentStatus = result.getString("status");
+
+                if (!"Pending".equalsIgnoreCase(currentStatus)) {
+                    return false; // Only allow changes to Pending transfers
+                }
+
+                int fromAccountId = result.getInt("account_from_id");
+                int toAccountId = result.getInt("account_to_id");
+                BigDecimal amount = result.getBigDecimal("transfer_amount");
+
+                if ("Approved".equalsIgnoreCase(decision)) {
+                    // Check sender balance
+                    BigDecimal senderBalance = jdbcTemplate.queryForObject(
+                            "SELECT balance FROM account_te WHERE account_id = ?;", BigDecimal.class, fromAccountId);
+
+                    if (senderBalance.compareTo(amount) >= 0) {
+                        jdbcTemplate.update(updateBalancesSql, amount, fromAccountId, amount, toAccountId);
+                    } else {
+                        // Insufficient funds = auto-deny
+                        jdbcTemplate.update(updateStatusSql, "Denied", transferId);
+                        return false;
+                    }
+                }
+
+                // Update transfer status regardless (Approved or Denied)
+                jdbcTemplate.update(updateStatusSql, decision, transferId);
+                return true;
+            }
+        } catch (Exception e) {
+            throw new DaoException("Failed to update transfer status", e);
+        }
+
+        return false;
+    }
+}
+
+/*    private Transfer mapRowToTransfer(SqlRowSet rs) {
         Transfer transfer = new Transfer();
         transfer.setTransferId(rs.getInt("transfer_id"));
         transfer.setReceivedUserId(rs.getInt("account_to_id"));
@@ -216,8 +277,8 @@ public class JdbcTransferDao implements TransferDao {
         transfer.setFromUserId(rs.getInt("account_from_id"));
         transfer.setStatus(rs.getString("status"));
         return transfer;
-    }
-}
+    }*/
+
 
 
 /*

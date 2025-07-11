@@ -50,20 +50,21 @@ public class TransferController {
         BigDecimal amount = bMoney.getAmount();
         return transferDao.requestTeBucks(sender, requester, amount);
     }
-//
-//    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
-//    @RequestMapping(path = "/transfer/{id}/approve", method = RequestMethod.GET)
-//    public boolean approveTransfer(@PathVariable int id) {
-//        return transferDao.getTransferStatus(id);
-//
-//    }
-//
-//    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
-//    @RequestMapping(path = "/transfer/{id}/deny", method = RequestMethod.GET)
-//    public boolean denyTransfer(@PathVariable int id) {
-//        return transferDao.getTransferStatus(id);
-//    }
 
+    // Updated to call the correct method to approve the transfer
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @RequestMapping(path = "/transfer/{id}/approve", method = RequestMethod.PUT)
+    public boolean approveTransfer(@PathVariable int id) {
+        return transferDao.updateTransferStatus(id, "Approved");
+    }
+
+    // Updated to call the correct method to deny the transfer
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @RequestMapping(path = "/transfer/{id}/deny", method = RequestMethod.PUT)
+    public boolean denyTransfer(@PathVariable int id) {
+        return transferDao.updateTransferStatus(id, "Denied");
+
+    }
 }
 
 
