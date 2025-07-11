@@ -10,6 +10,8 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Component
 public class JdbcTransferDao implements TransferDao {
@@ -20,22 +22,6 @@ public class JdbcTransferDao implements TransferDao {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    //    public Transfer transferTeBucks() {
-//        String sql = "UPDATE account_te " +
-//                "SET balance = balance - ? " +
-//                "WHERE user_id = (SELECT user_id FROM tenmo_user WHERE username = ?) " +
-//                "AND balance >= ?; " +
-//
-//                "UPDATE account_te " +
-//                "SET balance = balance + ? " +
-//                "WHERE user_id = (SELECT user_id FROM tenmo_user WHERE username = ? );";
-//
-//        String sql2 = "INSERT INTO transfer (account_from_id, account_to_id," +
-//                " transfer_amount, 'date', status) " +
-//                "VALUES (?, ?, ?, ?, ?);";
-//    }
-//
-//
     public Transfer transferTeBucks(String senderUsername, String receiverUsername, BigDecimal amount) {
         Transfer transfer = null;
         String updateSql =
@@ -66,10 +52,47 @@ public class JdbcTransferDao implements TransferDao {
         } catch (CannotGetJdbcConnectionException e) {
             throw new DaoException("Unable to connect to server or database", e);
         }
-
         return null;
-
     }
+
+    @Override
+    public List<Transfer> getTransfersByUsername(String username) {
+        List<Transfer> transfers = new ArrayList<>();
+        String sql = "SELECT " +
+                     "t.transfer_id, " +
+                     "t.transfer_amount, " +
+                     "t.date, " +
+                     "t.status, " +
+                     "u_from.username AS sender_username, " +
+                     "u_to.username AS receiver_username, " +
+                     "u_from.user_id AS sender_user_id, " +
+                     "u_to.user_id AS receiver_user_id " +
+                     "FROM transfer t " +
+                     "JOIN account_te a_from ON t.account_from_id = a_from.account_id " +
+                     "JOIN account_te a_to ON t.account_to_id = a_to.account_id " +
+                     "JOIN tenmo_user u_from ON a_from.user_id = u_from.user_id " +
+                     "JOIN tenmo_user u_to ON a_to.user_id = u_to.user_id " +
+                     "WHERE u_from.username = ? OR u_to.username = ? " +
+                     "ORDER BY t.transfer_id DESC;";
+
+        SqlRowSet results = jdbcTemplate.queryForRowSet(sql, username, username);
+        while (results.next()) {
+            Transfer transfer = new Transfer();
+            transfer.setDate(results.getDate("date").toLocalDate());
+            transfer.setStatus(results.getString("status"));
+            transfer.setTransferId(results.getInt("transfer_id"));
+            transfer.setAmount(results.getBigDecimal("transfer_amount"));
+            transfer.setSenderUsername(results.getString("sender_username"));
+            transfer.setReceiverUsername(results.getString("receiver_username"));
+            /*transfer.setFromUserId(results.getInt("account_From_id"));
+            transfer.setAccountToId(results.getInt("account_to_id"));*/
+            transfers.add(transfer);
+        }
+
+        return transfers;
+    }
+
+
     private Transfer mapRowToTransfer(SqlRowSet rs) {
         Transfer transfer = new Transfer();
         transfer.setTransferId(rs.getInt("transfer_id"));
@@ -106,7 +129,22 @@ public class JdbcTransferDao implements TransferDao {
 
 
 
-
+//    public Transfer transferTeBucks() {
+//        String sql = "UPDATE account_te " +
+//                "SET balance = balance - ? " +
+//                "WHERE user_id = (SELECT user_id FROM tenmo_user WHERE username = ?) " +
+//                "AND balance >= ?; " +
+//
+//                "UPDATE account_te " +
+//                "SET balance = balance + ? " +
+//                "WHERE user_id = (SELECT user_id FROM tenmo_user WHERE username = ? );";
+//
+//        String sql2 = "INSERT INTO transfer (account_from_id, account_to_id," +
+//                " transfer_amount, 'date', status) " +
+//                "VALUES (?, ?, ?, ?, ?);";
+//    }
+//
+//
 
 
 

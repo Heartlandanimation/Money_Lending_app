@@ -1,15 +1,29 @@
 package com.techelevator.tenmo.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public class Transfer {
+    @JsonProperty("account_from_id")
     private int accountFromId;
+    @JsonProperty("account_to_id")
     private int accountToId;
     private BigDecimal amount;
+
     private LocalDate date;
+    @JsonProperty("transfer_id")
     private int transferId;
+
+    @JsonProperty("status")
     private String status;
+
+
+    //ADDED two new variables
+    private String senderUsername;
+    private String receiverUsername;
+
 
     public Transfer(int fromUserId, int toUserId, BigDecimal amount, LocalDate date, int transferId, String status) {
         this.accountFromId = fromUserId;
@@ -74,4 +88,23 @@ public class Transfer {
     public void setStatus(String status) {
         this.status = status;
     }
+
+
+    //NEW SETTERS AND GETTERS
+    public String getSenderUsername() {
+        return senderUsername;
+    }
+
+    public void setSenderUsername(String senderUsername) {
+        this.senderUsername = senderUsername;
+    }
+
+    public String getReceiverUsername() {
+        return receiverUsername;
+    }
+
+    public void setReceiverUsername(String receiverUsername) {
+        this.receiverUsername = receiverUsername;
+    }
+
 }
