@@ -5,15 +5,12 @@ import com.techelevator.tenmo.dao.TransferDao;
 import com.techelevator.tenmo.model.BigMoneySent;
 import com.techelevator.tenmo.model.Transfer;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.security.Principal;
 import java.util.List;
-
+//@PreAuthorize("isAuthenticated()")
 @RestController
 public class TransferController {
 
@@ -25,7 +22,7 @@ public class TransferController {
     }
 
     @RequestMapping(path = "/transfer/send", method = RequestMethod.POST)
-    public Transfer transferTeBucks(@RequestBody BigMoneySent bMoney, Principal principal){
+    public Transfer transferTeBucks(@RequestBody BigMoneySent bMoney, Principal principal) {
         String sender = principal.getName();
         String receiver = bMoney.getSenderUsername();
         BigDecimal amount = bMoney.getAmount();
@@ -39,7 +36,26 @@ public class TransferController {
         return transferDao.getTransfersByUsername(currentUsername);
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @RequestMapping(path = "/transfer/{id}", method = RequestMethod.GET)
+    public List<Transfer> getTransferHistoryById(@PathVariable int id) {
+        return transferDao.getTransferById(id);
+    }
+//
+//    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+//    @RequestMapping(path = "/transfer/{id}/approve", method = RequestMethod.GET)
+//    public boolean approveTransfer(@PathVariable int id) {
+//        return transferDao.getTransferStatus(id);
+//
+//    }
+//
+//    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+//    @RequestMapping(path = "/transfer/{id}/deny", method = RequestMethod.GET)
+//    public boolean denyTransfer(@PathVariable int id) {
+//        return transferDao.getTransferStatus(id);
+//    }
 
+}
 
 
 
@@ -67,4 +83,4 @@ public class TransferController {
 //        return STANDIN4();
 //    }
 
-}
+

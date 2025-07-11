@@ -24,35 +24,64 @@ public class JdbcTransferDao implements TransferDao {
 
     public Transfer transferTeBucks(String senderUsername, String receiverUsername, BigDecimal amount) {
         Transfer transfer = null;
-        String updateSql =
-                "UPDATE account_te " +
-                        "SET balance = balance - ? " +
-                        "WHERE user_id = (SELECT user_id FROM tenmo_user WHERE username = ?) " +
-                        "AND balance >= ?; " +
 
-                        "UPDATE account_te " +
-                        "SET balance = balance + ? " +
-                        "WHERE user_id = (SELECT user_id FROM tenmo_user WHERE username = ? );";
+        // SQL to check sender's balance
+        String getBalanceSql = "SELECT balance FROM account_te " +
+                               "JOIN tenmo_user ON account_te.user_id = tenmo_user.user_id " +
+                               "WHERE username = ?;";
 
-        String updateSql42 = "INSERT INTO transfer (" +
-                "account_to_id, account_from_id, transfer_amount, date, status) " +
-                "VALUES ((select account_id " +
-                "from account_te " +
-                "join tenmo_user ON account_te.user_id = tenmo_user.user_id " +
-                "where username = ?), " +
-                "(select account_id " +
-                "from account_te " +
-                "join tenmo_user ON account_te.user_id = tenmo_user.user_id " +
-                "where username = ?), " +
-                " ?, ?, ?) RETURNING transfer_id;";
+        // SQL to get account IDs
+        String getAccountIdSql = "SELECT account_id FROM account_te " +
+                                 "JOIN tenmo_user ON account_te.user_id = tenmo_user.user_id " +
+                                 "WHERE username = ?;";
+
+        // SQL to insert transfer record
+        String insertTransferSql = "INSERT INTO transfer (account_to_id, account_from_id, transfer_amount, date, status) " +
+                                   "VALUES (?, ?, ?, ?, ?) RETURNING transfer_id;";
+
+        // SQL to update balances
+        String updateBalancesSql = "UPDATE account_te SET balance = balance - ? WHERE account_id = ?; " +
+                                   "UPDATE account_te SET balance = balance + ? WHERE account_id = ?;";
+
         try {
-             jdbcTemplate.update(updateSql, amount, senderUsername, amount, amount, receiverUsername);
-            Integer transferId = jdbcTemplate.queryForObject(updateSql42, int.class, receiverUsername, senderUsername, amount, LocalDate.now(), "Approved");
+            // Step 1: Check sender's balance
+            BigDecimal senderBalance = jdbcTemplate.queryForObject(getBalanceSql, BigDecimal.class, senderUsername);
+
+            // Step 2: Get account IDs
+            Integer senderAccountId = jdbcTemplate.queryForObject(getAccountIdSql, Integer.class, senderUsername);
+            Integer receiverAccountId = jdbcTemplate.queryForObject(getAccountIdSql, Integer.class, receiverUsername);
+
+            // Step 3: Determine transfer status based on sender balance
+            String status;
+            if (senderBalance.compareTo(amount) >= 0) {
+                // Step 4: Sufficient funds → perform balance update
+                jdbcTemplate.update(updateBalancesSql, amount, senderAccountId, amount, receiverAccountId);
+                status = "Approved";
+            } else {
+                // Step 5: Insufficient funds → deny transfer
+                status = "Denied";
+            }
+
+            // Step 6: Insert the transfer record (with status)
+            Integer transferId = jdbcTemplate.queryForObject(
+                    insertTransferSql, Integer.class,
+                    receiverAccountId, senderAccountId, amount, LocalDate.now(), status
+            );
+
+            // Step 7: Build and return the transfer object
+            transfer = new Transfer();
+            transfer.setTransferId(transferId);
+            transfer.setAccountToId(receiverAccountId);
+            transfer.setFromUserId(senderAccountId);
+            transfer.setAmount(amount);
+            transfer.setDate(LocalDate.now());
+            transfer.setStatus(status);
 
         } catch (CannotGetJdbcConnectionException e) {
             throw new DaoException("Unable to connect to server or database", e);
         }
-        return null;
+
+        return transfer;
     }
 
     @Override
@@ -66,7 +95,9 @@ public class JdbcTransferDao implements TransferDao {
                      "u_from.username AS sender_username, " +
                      "u_to.username AS receiver_username, " +
                      "u_from.user_id AS sender_user_id, " +
-                     "u_to.user_id AS receiver_user_id " +
+                     "u_to.user_id AS receiver_user_id, " +
+                     "t.account_to_id, " +
+                     "t.account_from_id " + // Include these if you're using them in the model
                      "FROM transfer t " +
                      "JOIN account_te a_from ON t.account_from_id = a_from.account_id " +
                      "JOIN account_te a_to ON t.account_to_id = a_to.account_id " +
@@ -75,22 +106,68 @@ public class JdbcTransferDao implements TransferDao {
                      "WHERE u_from.username = ? OR u_to.username = ? " +
                      "ORDER BY t.transfer_id DESC;";
 
+
         SqlRowSet results = jdbcTemplate.queryForRowSet(sql, username, username);
         while (results.next()) {
             Transfer transfer = new Transfer();
-            transfer.setDate(results.getDate("date").toLocalDate());
-            transfer.setStatus(results.getString("status"));
             transfer.setTransferId(results.getInt("transfer_id"));
             transfer.setAmount(results.getBigDecimal("transfer_amount"));
+            transfer.setDate(results.getDate("date") != null ? results.getDate("date").toLocalDate() : null);
+            transfer.setStatus(results.getString("status"));
             transfer.setSenderUsername(results.getString("sender_username"));
             transfer.setReceiverUsername(results.getString("receiver_username"));
-            transfer.setReceivedUserId(results.getInt("receiver_user_id"));
             transfer.setSenderUserId(results.getInt("sender_user_id"));
+            transfer.setReceivedUserId(results.getInt("receiver_user_id"));
+            transfer.setAccountToId(results.getInt("account_to_id"));
+            transfer.setFromUserId(results.getInt("account_from_id"));
             transfers.add(transfer);
         }
 
         return transfers;
     }
+
+    @Override
+    public List<Transfer> getTransferById(int id) {
+        List<Transfer> transfersById = new ArrayList<>();
+        String sql3 = "SELECT " +
+                      "t.transfer_id, " +
+                      "t.transfer_amount, " +
+                      "t.date, " +
+                      "t.status, " +
+                      "u_from.username AS sender_username, " +
+                      "u_to.username AS receiver_username, " +
+                      "u_from.user_id AS sender_user_id, " +
+                      "u_to.user_id AS receiver_user_id, " +
+                      "t.account_to_id, " +
+                      "t.account_from_id " +
+                      "FROM transfer t " +
+                      "JOIN account_te a_from ON t.account_from_id = a_from.account_id " +
+                      "JOIN account_te a_to ON t.account_to_id = a_to.account_id " +
+                      "JOIN tenmo_user u_from ON a_from.user_id = u_from.user_id " +
+                      "JOIN tenmo_user u_to ON a_to.user_id = u_to.user_id " +
+                      "WHERE t.transfer_id = ?;";
+
+
+        SqlRowSet results = jdbcTemplate.queryForRowSet(sql3, id);
+
+        while (results.next()) {
+            Transfer transfer = new Transfer();
+            transfer.setTransferId(results.getInt("transfer_id"));
+            transfer.setAmount(results.getBigDecimal("transfer_amount"));
+            transfer.setDate(results.getDate("date") != null ? results.getDate("date").toLocalDate() : null);
+            transfer.setStatus(results.getString("status"));
+            transfer.setSenderUsername(results.getString("sender_username"));
+            transfer.setReceiverUsername(results.getString("receiver_username"));
+            transfer.setSenderUserId(results.getInt("sender_user_id"));
+            transfer.setReceivedUserId(results.getInt("receiver_user_id"));
+            transfer.setAccountToId(results.getInt("account_to_id"));
+            transfer.setFromUserId(results.getInt("account_from_id"));
+            transfersById.add(transfer);
+        }
+
+        return transfersById;
+    }
+
 
 
     private Transfer mapRowToTransfer(SqlRowSet rs) {

@@ -6,10 +6,25 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public class Transfer {
-//    @JsonProperty("account_from_id")
+
+
     private int senderUserId;
+
+    @JsonProperty("account_from_id")
     private int receivedUserId;
     private BigDecimal amount;
+    @JsonProperty("account_to_id")
+    private int accountToId;
+
+    private String  updateTransferStatus;
+
+    public void setUpdateTransferStatus(String updateTransferStatus) {
+        this.updateTransferStatus = updateTransferStatus;
+    }
+
+    public int getSenderUserId() {
+        return senderUserId;
+    }
 
     public void setSenderUserId(int senderUserId) {
         this.senderUserId = senderUserId;
@@ -110,4 +125,11 @@ public class Transfer {
         this.receiverUsername = receiverUsername;
     }
 
+    public void setAccountToId(int accountToId) {
+        this.accountToId = accountToId;
+    }
+
+    public int getAccountToId() {
+        return accountToId;
+    }
 }

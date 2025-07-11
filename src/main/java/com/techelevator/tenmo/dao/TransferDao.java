@@ -11,6 +11,7 @@ public interface TransferDao {
 
     List<Transfer> getTransfersByUsername(String username);
 
+    List<Transfer> getTransferById(int id);
 
-
+//    Boolean getTransferStatus(int id);
 }

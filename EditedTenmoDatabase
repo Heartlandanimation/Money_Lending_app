@@ -111,5 +111,101 @@ where username = 'Thomas';
 
 select * from transfer;
 
+SELECT t.transfer_id, t.transfer_amount,
+       u_from.username AS sender_username,
+       u_to.username AS receiver_username
+FROM transfer t
+JOIN account_te a_from ON t.account_from_id = a_from.account_id
+JOIN account_te a_to ON t.account_to_id = a_to.account_id
+JOIN tenmo_user u_from ON a_from.user_id = u_from.user_id
+JOIN tenmo_user u_to ON a_to.user_id = u_to.user_id
+WHERE u_from.username = 'koolguy' OR u_to.username = 'Thomas';
 
+
+SELECT 
+    t.transfer_id,
+    t.transfer_amount,
+    t.date,
+    t.status,
+    u_from.username AS sender_username,
+    u_to.username AS receiver_username,
+     u_from.user_id AS sender_user_id,  
+    u_to.user_id AS receiver_user_id    
+FROM transfer t
+JOIN account_te a_from ON t.account_from_id = a_from.account_id
+JOIN account_te a_to ON t.account_to_id = a_to.account_id
+JOIN tenmo_user u_from ON a_from.user_id = u_from.user_id
+JOIN tenmo_user u_to ON a_to.user_id = u_to.user_id
+WHERE u_from.username = 'Thomas' OR u_to.username = 'koolguy'
+ORDER BY t.transfer_id DESC;
+
+
+select user_id from account_te order by user_id desc;
+
+select * from account_te
+
+--Join the tables together to see all transactions
+-- this is tracking "amazon" pack id's 
+SELECT
+            t.transfer_id,
+            t.transfer_amount,
+            t.date,
+            t.status,
+            u_from.username AS sender_username,
+            u_to.username AS receiver_username,
+            u_from.user_id AS sender_user_id,
+           	u_to.user_id AS receiver_user_id
+            FROM transfer t
+            JOIN account_te a_from ON t.account_from_id = a_from.account_id
+            JOIN account_te a_to ON t.account_to_id = a_to.account_id
+            JOIN tenmo_user u_from ON a_from.user_id = u_from.user_id
+            JOIN tenmo_user u_to ON a_to.user_id = u_to.user_id
+            WHERE t.transfer_id = 4;
+			
+			
+			Select transfer_id from transfer
+			JOIN tenmo_user u_from ON a_from.user_id = u_from.user_id
+			JOIN account_te a_to ON t.account_to_id = a_to.account_id
+			where t.transfer_id = 4;
+
+
+SELECT
+         t.transfer_id,
+         t.transfer_amount,
+         t.date,
+         t.status,
+         t.account_from_id;
+         t.account_to_id,
+         u_from.username AS sender_username,
+         u_to.username AS receiver_username,
+         FROM transfer t
+         JOIN account_te a_from ON t.account_from_id = a_from.account_id
+         JOIN account_te a_to ON t.account_to_id = a_to.account_id
+         JOIN tenmo_user u_from ON a_from.user_id = u_from.user_id
+         JOIN tenmo_user u_to ON a_to.user_id = u_to.user_id
+         WHERE u_from.username = 'Thomas' OR u_to.username = 'koolguy'
+         ORDER BY t.transfer_id DESC;
+
+
+
+--THESE ARE OUR TRANFER IDS WHO HA!
+SELECT tu.username, t.transfer_id, t.account_to_id, t.account_from_id, t.transfer_amount, t.date, t.status
+FROM account_te a
+JOIN tenmo_user tu ON a.user_id = tu.user_id
+JOIN transfer t ON t.account_to_id = a.account_id;
+
+
+
+
+
+
+
+
+
+
+
+SELECT account_to_id, account_from_id, transfer_amount
+
+                 FROM transfer  
+                 WHERE transfer_id = 4;
 
