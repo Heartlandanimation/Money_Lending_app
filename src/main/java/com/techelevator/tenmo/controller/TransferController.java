@@ -41,6 +41,15 @@ public class TransferController {
     public List<Transfer> getTransferHistoryById(@PathVariable int id) {
         return transferDao.getTransferById(id);
     }
+
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @RequestMapping(path = "/transfer/request", method = RequestMethod.POST)
+    public Transfer requestTeBucks(@RequestBody BigMoneySent bMoney, Principal principal) {
+        String requester = principal.getName();
+        String sender = bMoney.getSenderUsername();
+        BigDecimal amount = bMoney.getAmount();
+        return transferDao.requestTeBucks(sender, requester, amount);
+    }
 //
 //    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
 //    @RequestMapping(path = "/transfer/{id}/approve", method = RequestMethod.GET)

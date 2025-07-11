@@ -13,5 +13,7 @@ public interface TransferDao {
 
     List<Transfer> getTransferById(int id);
 
+    Transfer requestTeBucks(String sender, String requester, BigDecimal amount);
+
 //    Boolean getTransferStatus(int id);
 }

@@ -18,6 +18,7 @@ public class JdbcTransferDao implements TransferDao {
 
     private final JdbcTemplate jdbcTemplate;
 
+
     public JdbcTransferDao(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
@@ -167,6 +168,42 @@ public class JdbcTransferDao implements TransferDao {
 
         return transfersById;
     }
+
+    @Override
+    public Transfer requestTeBucks(String sender, String requester, BigDecimal amount) {
+        Transfer transfer = null;
+
+        String getAccountIdSql = "SELECT account_id FROM account_te " +
+                                 "JOIN tenmo_user ON account_te.user_id = tenmo_user.user_id " +
+                                 "WHERE username = ?;";
+
+        String insertTransferSql = "INSERT INTO transfer (account_to_id, account_from_id, transfer_amount, date, status) " +
+                                   "VALUES (?, ?, ?, ?, ?) RETURNING transfer_id;";
+
+        try{
+            Integer senderAccountId = jdbcTemplate.queryForObject(getAccountIdSql, Integer.class, sender);
+            Integer receiverAccountId = jdbcTemplate.queryForObject(getAccountIdSql, Integer.class, requester);
+
+            String status = "Pending";
+
+            Integer transferId = jdbcTemplate.queryForObject(
+                    insertTransferSql, Integer.class, receiverAccountId, senderAccountId, amount, LocalDate.now(), status
+            );
+            transfer = new Transfer();
+            transfer.setTransferId(transferId);
+            transfer.setAccountToId(receiverAccountId);
+            transfer.setFromUserId(senderAccountId);
+            transfer.setAmount(amount);
+            transfer.setDate(LocalDate.now());
+            transfer.setStatus(status);
+
+        } catch (Exception e) {
+            throw new DaoException("Unable to create transfer request", e);
+        }
+
+        return transfer;
+    }
+
 
 
 
