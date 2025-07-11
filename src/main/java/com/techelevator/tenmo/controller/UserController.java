@@ -33,12 +33,6 @@ public class UserController {
     public List<String> getAllUsernames() {
         return userDao.getAllUsernames();
     }
-    @RequestMapping(path = "/usernames", method = RequestMethod.GET)
-    @PreAuthorize("isAuthenticated()")
-    public List<String> getAllUsernamesExcluding(@RequestParam(required = true) String excludeUsername) {
-        if (excludeUsername == null || excludeUsername.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "excludeUsername query parameter is required");
-        }
-        return userDao.getAllUsernamesExcluding(excludeUsername);
-    }
+
+
 }

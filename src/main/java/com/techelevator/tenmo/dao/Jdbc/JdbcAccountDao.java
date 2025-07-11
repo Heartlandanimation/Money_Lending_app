@@ -1,5 +1,6 @@
-package com.techelevator.tenmo.dao;
+package com.techelevator.tenmo.dao.Jdbc;
 
+import com.techelevator.tenmo.dao.AccountDao;
 import com.techelevator.tenmo.exception.DaoException;
 import com.techelevator.tenmo.model.Account;
 import org.springframework.jdbc.CannotGetJdbcConnectionException;

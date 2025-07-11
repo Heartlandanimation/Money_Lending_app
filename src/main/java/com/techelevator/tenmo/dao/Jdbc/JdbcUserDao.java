@@ -1,5 +1,6 @@
-package com.techelevator.tenmo.dao;
+package com.techelevator.tenmo.dao.Jdbc;
 
+import com.techelevator.tenmo.dao.UserDao;
 import com.techelevator.tenmo.exception.DaoException;
 import com.techelevator.tenmo.model.User;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -15,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Component
-public class JdbcUserDao implements UserDao{
+public class JdbcUserDao implements UserDao {
 
     private final JdbcTemplate jdbcTemplate;
 

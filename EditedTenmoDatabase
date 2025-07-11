@@ -62,4 +62,54 @@ WHERE username = 'koolguy';
 select * from account_te
 JOIN tenmo_user ON tenmo_user.user_id = account_te.user_id;
 
+-- update tenmo_user
+-- 	set balance = balance - 200
+-- 	where username = 'koolguy' AND balance >= 200;
+	
+-- update tenmo_user
+-- 	set balance = balance + 200
+-- 	where username = 'Thomas';
+
+
+BEGIN;
+
+-- Deduct
+UPDATE account_te
+SET balance = balance - 200
+WHERE user_id = (
+    SELECT user_id FROM tenmo_user WHERE username = 'koolguy'
+)
+AND balance >= 200;
+
+-- Credit
+UPDATE account_te
+SET balance = balance + 200
+WHERE user_id = (
+    SELECT user_id FROM tenmo_user WHERE username = 'Thomas'
+);
+
+COMMIT;
+
+select account_id
+from account_te
+join tenmo_user ON account_te.user_id = tenmo_user.user_id
+where username = 'Thomas';
+
+-- BEGIN;
+
+-- -- Subtract from sender
+-- UPDATE accounts
+-- SET balance = balance - 200
+-- WHERE username = 'alice' AND balance >= 200;
+
+-- -- Add to receiver
+-- UPDATE accounts
+-- SET balance = balance + 200
+-- WHERE username = 'bob';
+
+-- COMMIT;
+
+select * from transfer;
+
+
 
