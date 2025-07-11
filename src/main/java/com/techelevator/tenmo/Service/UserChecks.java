@@ -1,5 +1,7 @@
 package com.techelevator.tenmo.Service;
 
+
+
 public class UserChecks {
 
     //Step 3

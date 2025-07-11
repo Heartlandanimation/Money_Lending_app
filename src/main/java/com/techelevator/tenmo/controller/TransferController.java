@@ -1,0 +1,70 @@
+package com.techelevator.tenmo.controller;
+
+
+import com.techelevator.tenmo.dao.TransferDao;
+import com.techelevator.tenmo.model.BigMoneySent;
+import com.techelevator.tenmo.model.Transfer;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.math.BigDecimal;
+import java.security.Principal;
+import java.util.List;
+
+@RestController
+public class TransferController {
+
+    private TransferDao transferDao;
+
+
+    public TransferController(TransferDao transferDao) {
+        this.transferDao = transferDao;
+    }
+
+    @RequestMapping(path = "/transfer/send", method = RequestMethod.POST)
+    public Transfer transferTeBucks(@RequestBody BigMoneySent bMoney, Principal principal){
+        String sender = principal.getName();
+        String receiver = bMoney.getSenderUsername();
+        BigDecimal amount = bMoney.getAmount();
+        return transferDao.transferTeBucks(sender, receiver, amount);
+    }
+
+    @PreAuthorize("isAuthenticated()")
+    @RequestMapping(path = "/transfer/user", method = RequestMethod.GET)
+    public List<Transfer> getTransferHistory(Principal principal) {
+        String currentUsername = principal.getName();
+        return transferDao.getTransfersByUsername(currentUsername);
+    }
+
+
+
+
+
+
+
+
+//    @RequestMapping(path = "/transfer/users", method = RequestMethod.GET)
+//    public Transfer userTransferReceipt() {
+//        Transfer dummyTransfer = new Transfer();
+//        return dummyTransfer;
+//    }
+//
+//    @RequestMapping (path = "/transfer/{id}", method = RequestMethod.GET)
+//    public Transfer STANDIN2(){
+//        return STANDIN2();
+//    }
+//
+//    @RequestMapping (path = "/transfer/user/approved", method = RequestMethod.GET)
+//    public Transfer STANDIN3(){
+//        return STANDIN3();
+//    }
+//
+//    @RequestMapping (path = "/transfer/user/denied", method = RequestMethod.GET)
+//    public Transfer STANDIN4(){
+//        return STANDIN4();
+//    }
+
+}

@@ -1,8 +1,7 @@
 package com.techelevator.dao;
 
-import com.techelevator.tenmo.dao.JdbcUserDao;
+import com.techelevator.tenmo.dao.Jdbc.JdbcUserDao;
 import com.techelevator.tenmo.exception.DaoException;
-import com.techelevator.tenmo.model.dto.RegisterUserDto;
 import com.techelevator.tenmo.model.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

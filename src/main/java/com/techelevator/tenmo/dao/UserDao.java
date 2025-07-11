@@ -3,6 +3,8 @@ package com.techelevator.tenmo.dao;
 import com.techelevator.tenmo.model.dto.RegisterUserDto;
 import com.techelevator.tenmo.model.User;
 
+import java.security.Principal;
+import java.util.ArrayList;
 import java.util.List;
 
 public interface UserDao {
@@ -13,6 +15,9 @@ public interface UserDao {
 
     User createUser(User user);
 
-    List<User> getUsers();
+    List<String> getAllUsernames();
+
+    List<String> getAllUsernamesExcluding(String usernameToExclude);
+
 
 }

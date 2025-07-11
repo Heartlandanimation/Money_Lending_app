@@ -1,20 +1,22 @@
-package com.techelevator.tenmo.dao;
+package com.techelevator.tenmo.dao.Jdbc;
 
+import com.techelevator.tenmo.dao.UserDao;
 import com.techelevator.tenmo.exception.DaoException;
-import com.techelevator.tenmo.model.dto.RegisterUserDto;
 import com.techelevator.tenmo.model.User;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.annotation.Id;
 import org.springframework.jdbc.CannotGetJdbcConnectionException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.rowset.SqlRowSet;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.security.Principal;
 import java.util.ArrayList;
 import java.util.List;
 
 @Component
-public class JdbcUserDao implements UserDao{
+public class JdbcUserDao implements UserDao {
 
     private final JdbcTemplate jdbcTemplate;
 
@@ -26,10 +28,10 @@ public class JdbcUserDao implements UserDao{
     public User getUserById(Integer userId) {
 
         User user = null;
-        String sql = "SELECT user_id, username, password_hash, role " +
+        String sql = "SELECT tenmo_user.user_id, username, password_hash, role " +
                      "FROM tenmo_user " +
-                     "JOIN tenmo_user ON tenmo_user.user_id = account_te.user_id " +
-                     "WHERE user_id = ?;";
+                     "JOIN account_te ON tenmo_user.user_id = account_te.user_id " +
+                     "WHERE tenmo_user.user_id = ?;";
 
         try {
             SqlRowSet results = jdbcTemplate.queryForRowSet(sql, userId);
@@ -97,20 +99,41 @@ public class JdbcUserDao implements UserDao{
         return newUser;
     }
 
-    public List<User>getUsers(){
-        List<User> users = new ArrayList<>();
-        String sql = "SELECT username " +
-                "FROM tenmo_user " +
-                "WHERE username = ?;";
-        try{
-            SqlRowSet results = jdbcTemplate.queryForRowSet((sql));
+
+
+    public List<String> getAllUsernames(){
+        List<String> usernames = new ArrayList<>();
+
+        String sql = "SELECT username FROM tenmo_user;";
+
+
+            try{
+                SqlRowSet results = jdbcTemplate.queryForRowSet(sql);
+                while (results.next()) {
+                    String username = results.getString("username");
+                    usernames.add(username);
+                }
+
+            }catch(CannotGetJdbcConnectionException e){
+                throw new DaoException("Unable to connect to server or database", e);
+       }
+             return usernames;
+}
+
+    public List<String> getAllUsernamesExcluding(String currentUsername){
+        List<String> usernames = new ArrayList<>();
+
+        String sql = "SELECT username FROM tenmo_user WHERE username = '?';";
+
+        try {
+            SqlRowSet results = jdbcTemplate.queryForRowSet(sql, currentUsername);
             while (results.next()) {
-                User user = mapRowToUser(results);
-                users.add(user);
+                usernames.add(results.getString("username"));
             }
         } catch (CannotGetJdbcConnectionException e) {
-            throw new DaoException("Bad luck");
-        }return users;
+            throw new DaoException("Unable to connect to server or database", e);
+        }
+        return usernames;
     }
 
     private User mapRowToUser(SqlRowSet rs) {

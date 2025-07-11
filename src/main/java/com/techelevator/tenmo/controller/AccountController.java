@@ -24,14 +24,11 @@ public class AccountController {
 
     //GET.Balance method ONLY
     @RequestMapping(path = "/balance", method = RequestMethod.GET)
-    public Account getAccountBalanceById(Principal principal){
-        int userId = Integer.parseInt(principal.getName());
-        Account account = accountDao.getBalanceByUserId(userId);
+    public Account getAccountBalance(Principal principal){
+        String username = principal.getName();
+        Account account = accountDao.getBalanceByUserId(username);
+        System.out.println(account.getBalance());
         return account;
     }
-
-//    @RequestMapping(path = "/balance", method = RequestMethod.GET)
-//    public Account getUserBalanceById( );
-//
 
 }
