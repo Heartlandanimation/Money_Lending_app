@@ -39,6 +39,13 @@ public class TransferController {
         return transferDao.getTransfersByUsername(currentUsername);
     }
 
+
+
+
+
+
+
+
 //    @RequestMapping(path = "/transfer/users", method = RequestMethod.GET)
 //    public Transfer userTransferReceipt() {
 //        Transfer dummyTransfer = new Transfer();

@@ -84,8 +84,8 @@ public class JdbcTransferDao implements TransferDao {
             transfer.setAmount(results.getBigDecimal("transfer_amount"));
             transfer.setSenderUsername(results.getString("sender_username"));
             transfer.setReceiverUsername(results.getString("receiver_username"));
-            /*transfer.setFromUserId(results.getInt("account_From_id"));
-            transfer.setAccountToId(results.getInt("account_to_id"));*/
+            transfer.setReceivedUserId(results.getInt("receiver_user_id"));
+            transfer.setSenderUserId(results.getInt("sender_user_id"));
             transfers.add(transfer);
         }
 
@@ -96,7 +96,7 @@ public class JdbcTransferDao implements TransferDao {
     private Transfer mapRowToTransfer(SqlRowSet rs) {
         Transfer transfer = new Transfer();
         transfer.setTransferId(rs.getInt("transfer_id"));
-        transfer.setAccountToId(rs.getInt("account_to_id"));
+        transfer.setReceivedUserId(rs.getInt("account_to_id"));
         transfer.setAmount(rs.getBigDecimal("transfer_amount"));
         transfer.setDate(rs.getDate("date").toLocalDate());
         transfer.setFromUserId(rs.getInt("account_from_id"));
