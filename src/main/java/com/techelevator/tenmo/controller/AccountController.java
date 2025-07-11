@@ -24,7 +24,7 @@ public class AccountController {
 
     //GET.Balance method ONLY
     @RequestMapping(path = "/balance", method = RequestMethod.GET)
-    public Account getAccountBalance(Principal principal){
+    public Account getAccountBalanceById(Principal principal){
         int userId = Integer.parseInt(principal.getName());
         Account account = accountDao.getBalanceByUserId(userId);
         return account;

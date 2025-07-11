@@ -10,6 +10,9 @@ import org.springframework.jdbc.support.rowset.SqlRowSet;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Component
 public class JdbcUserDao implements UserDao{
 
@@ -92,6 +95,22 @@ public class JdbcUserDao implements UserDao{
             throw new DaoException("Data integrity violation", e);
         }
         return newUser;
+    }
+
+    public List<User>getUsers(){
+        List<User> users = new ArrayList<>();
+        String sql = "SELECT username " +
+                "FROM tenmo_user " +
+                "WHERE username = ?;";
+        try{
+            SqlRowSet results = jdbcTemplate.queryForRowSet((sql));
+            while (results.next()) {
+                User user = mapRowToUser(results);
+                users.add(user);
+            }
+        } catch (CannotGetJdbcConnectionException e) {
+            throw new DaoException("Bad luck");
+        }return users;
     }
 
     private User mapRowToUser(SqlRowSet rs) {
