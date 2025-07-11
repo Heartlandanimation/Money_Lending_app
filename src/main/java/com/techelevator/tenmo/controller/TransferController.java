@@ -31,6 +31,14 @@ public class TransferController {
     }
 
 
+    @RequestMapping (path = "/transfer/users", method = RequestMethod.GET)
+    public Transfer transferTeBucks(@RequestBody Principal principal){
+        String sender = principal.getName();
+        String receiver = bMoney.getSenderUsername();
+        BigDecimal amount = bMoney.getAmount();
+        return transferDao.transferTeBucks(sender, receiver, amount);
+    }
+
 
 
 

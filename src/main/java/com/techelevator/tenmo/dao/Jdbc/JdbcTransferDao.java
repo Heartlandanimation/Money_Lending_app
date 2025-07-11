@@ -70,8 +70,6 @@ public class JdbcTransferDao implements TransferDao {
         return null;
 
     }
-
-
     private Transfer mapRowToTransfer(SqlRowSet rs) {
         Transfer transfer = new Transfer();
         transfer.setTransferId(rs.getInt("transfer_id"));
@@ -83,6 +81,47 @@ public class JdbcTransferDao implements TransferDao {
         return transfer;
     }
 }
+
+
+/*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*
+*   */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 //    String insertSql =
