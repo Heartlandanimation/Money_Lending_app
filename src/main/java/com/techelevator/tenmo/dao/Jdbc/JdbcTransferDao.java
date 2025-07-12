@@ -9,6 +9,7 @@ import org.springframework.jdbc.support.rowset.SqlRowSet;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -266,6 +267,94 @@ public class JdbcTransferDao implements TransferDao {
 
         return false;
     }
+
+    @Override
+    public boolean convertToUsd(String username) {
+        String getAccountSql = "SELECT account_id, balance, account_type_id FROM account_te " +
+                "JOIN tenmo_user ON account_te.user_id = tenmo_user.user_id " +
+                "WHERE username = ?;";
+
+        String updateAccountSql = "UPDATE account_te SET balance = ?, account_type_id = 2 WHERE account_id = ?;";
+
+        final BigDecimal conversionRate = new BigDecimal("1.1767");
+
+        try {
+            SqlRowSet rs = jdbcTemplate.queryForRowSet(getAccountSql, username);
+
+            if (rs.next()) {
+                int accountId = rs.getInt("account_id");
+                int currentType = rs.getInt("account_type_id");
+
+                if (currentType == 2) {
+                    throw new DaoException("User already has a USD account.");
+                }
+
+                BigDecimal balance = rs.getBigDecimal("balance");
+                BigDecimal newBalance = balance.multiply(conversionRate);
+
+                jdbcTemplate.update(updateAccountSql, newBalance, accountId);
+                return true;
+            }
+
+        } catch (Exception e) {
+            throw new DaoException("Failed to convert TE Bucks to USD", e);
+        }
+
+        return false;
+    }
+
+
+    @Override
+    public boolean convertToTeBucks(String username) {
+        String getAccountSql = "SELECT account_id, balance, account_type_id FROM account_te " +
+                "JOIN tenmo_user ON account_te.user_id = tenmo_user.user_id " +
+                "WHERE username = ?;";
+
+        String updateAccountSql = "UPDATE account_te SET balance = ?, account_type_id = 1 WHERE account_id = ?;";
+
+        final BigDecimal usdToTeBucksRate = new BigDecimal("0.84983");
+
+        try {
+            SqlRowSet rs = jdbcTemplate.queryForRowSet(getAccountSql, username);
+
+            if (rs.next()) {
+                int accountId = rs.getInt("account_id");
+                int currentType = rs.getInt("account_type_id");
+
+                if (currentType == 1) {
+                    throw new DaoException("User already has a TE Bucks account.");
+                }
+
+                BigDecimal balance = rs.getBigDecimal("balance");
+
+                // Convert to TE Bucks and round to whole number
+                BigDecimal newBalance = balance.multiply(usdToTeBucksRate).setScale(0, RoundingMode.HALF_UP);
+
+                jdbcTemplate.update(updateAccountSql, newBalance, accountId);
+                return true;
+            }
+
+        } catch (Exception e) {
+            throw new DaoException("Failed to convert USD to TE Bucks", e);
+        }
+
+        return false;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
 
 /*    private Transfer mapRowToTransfer(SqlRowSet rs) {

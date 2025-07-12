@@ -52,19 +52,37 @@ public class TransferController {
     }
 
     // Updated to call the correct method to approve the transfer
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+//    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+
+    @PreAuthorize("isAuthenticated()")
     @RequestMapping(path = "/transfer/{id}/approve", method = RequestMethod.PUT)
     public boolean approveTransfer(@PathVariable int id) {
         return transferDao.updateTransferStatus(id, "Approved");
     }
 
     // Updated to call the correct method to deny the transfer
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+//    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @PreAuthorize("isAuthenticated()")
     @RequestMapping(path = "/transfer/{id}/deny", method = RequestMethod.PUT)
     public boolean denyTransfer(@PathVariable int id) {
         return transferDao.updateTransferStatus(id, "Denied");
 
     }
+
+    @PreAuthorize("isAuthenticated()")
+    @RequestMapping(path = "/account/convert/usd", method = RequestMethod.PUT)
+    public boolean convertToUsd(Principal principal) {
+        String username = principal.getName();
+        return transferDao.convertToUsd(username);
+    }
+
+    @PreAuthorize("isAuthenticated()")
+    @RequestMapping(path = "/account/convert/tebucks", method = RequestMethod.PUT)
+    public boolean convertToTeBucks(Principal principal) {
+        String username = principal.getName();
+        return transferDao.convertToTeBucks(username);
+    }
+
 }
 
 

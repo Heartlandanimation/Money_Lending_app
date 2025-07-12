@@ -15,6 +15,10 @@ public interface TransferDao {
 
     Transfer requestTeBucks(String sender, String requester, BigDecimal amount);
 
-
     boolean updateTransferStatus(int transferId, String decision);
+
+    boolean convertToUsd(String username);
+
+    boolean convertToTeBucks(String username);
+
 }
